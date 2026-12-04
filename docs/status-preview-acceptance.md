@@ -41,5 +41,4 @@ No command, path, script, task type, or arbitrary data is transmitted.
 The response reports whether the device acknowledged and the measured
 server-side elapsed time (including polling delay, not network RTT alone).
 Django 27/27 and Node 22/22 passed, including cross-account denial, revocation,
-expiry, replay, payload rejection and old-client compatibility. Public
-integration acceptance is still pending.
+expiry, replay, payload rejection and old-client compatibility. A real public HTTPS integration test passed using the standard MCP SDK and a VIP device client. The device acknowledged in 617 ms including polling delay. A further request after disconnect was rejected. Synthetic fixtures for that successful test were removed. The distinct Claude Code model-driven cross-machine test has not passed; its tool invocation was blocked. The second Windows machine specified by the owner has not been enrolled or tested.
