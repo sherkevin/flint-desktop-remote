@@ -109,3 +109,7 @@ npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tg
 
 The archive is a read-only local preview, not a production installer. Review it
 before use. A published npm registry package and signed release are not yet available.
+
+## Independent account console
+
+The Django account service provides invitation-only registration, login and an account-isolated device inventory. It is separate from the local gateway and does not provide live device pairing or remote execution. See [account service documentation](docs/account-service.md) and the [account preview](https://flintw.com/tools/flint-remote/account/login/).

@@ -1,0 +1,21 @@
+name: Account console tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SETTINGS_MODULE: account_service.settings
+      FLINT_ACCOUNT_DEV: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install --require-hashes -r account_service/requirements.lock
+      - run: python -m django makemigrations --check --dry-run
+      - run: python -m django check
+      - run: python -m django test account_service

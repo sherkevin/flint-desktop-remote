@@ -1,0 +1,35 @@
+[Unit]
+Description=Flint Remote independent account console
+After=network.target
+
+[Service]
+Type=simple
+User=flintremoteacct
+Group=flintremoteacct
+WorkingDirectory=/opt/flint-remote-accounts
+Environment=PYTHONPATH=/opt/flint-remote-accounts/lib:/opt/flint-remote-accounts
+Environment=DJANGO_SETTINGS_MODULE=account_service.settings
+Environment=FLINT_ACCOUNT_HOST=flintw.com
+Environment=FLINT_ACCOUNT_DB=/var/lib/flint-remote-accounts/accounts.sqlite3
+Environment=FLINT_ACCOUNT_SECRET_FILE=/etc/flint-remote-accounts/secret
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/usr/bin/python3 -m django migrate --noinput
+ExecStart=/usr/bin/python3 -m gunicorn --bind 127.0.0.1:18787 --workers 2 --timeout 25 --max-requests 500 --max-requests-jitter 50 account_service.wsgi:application
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/flint-remote-accounts
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

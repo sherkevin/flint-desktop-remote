@@ -72,3 +72,7 @@ npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tg
 ```
 
 这是本地只读预览包，尚未发布 npm 正式版本或签名安装包。
+
+## 独立账号中心
+
+账号服务采用 Django，支持邀请码注册、登录和独立的个人设备目录。设备目录不代表真实机器在线或远程执行授权。参见 [账号中心预览](https://flintw.com/tools/flint-remote/account/login/) 和 [自托管文档](docs/account-service.md)。
