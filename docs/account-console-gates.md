@@ -22,7 +22,7 @@ The static product site is separate from the account console. The Django invento
 
 AC01 and AC02: actual HTTPS registration, login, cross-account isolation and
 logout passed using synthetic accounts; the fixtures were cleaned up.
-AC04 status-only scope: implementation and local tests passed. No remote
+AC04 status-only scope: local and approved public HTTPS tests passed, including account ownership and revocation. No remote
 operation grant has been added. AC03, AC05, AC06 and AC07 still require their
 respective acceptance evidence; the existing local MCP gateway is not a
 public remote execution service.

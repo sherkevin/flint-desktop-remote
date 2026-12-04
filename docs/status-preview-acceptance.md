@@ -13,7 +13,7 @@ execution. It is independent of the local read-only MCP gateway.
 | Client and website regression | Node 17/17, including four status client tests | Passed |
 | Private database backup before additive migration | SQLite backup completed and quick_check returned ok; backup mode 0600 | Passed |
 | Public service availability | Product, login and standalone client returned HTTP 200; malformed status registration returned 400; unauthenticated heartbeat returned 401 | Passed |
-| Authenticated cross-network status flow | Initial live harness failed during HTTPS requests, cleaned up its synthetic fixtures; corrected harness awaits approval | Pending |
+| Authenticated cross-network status flow | Approved live test: two independent account invitations; VIP client registration and heartbeats over public HTTPS; account isolation, denied cross-account revocation, owner revoke, disconnect, offline display and fixture cleanup | Passed |
 | General remote operation parity | The status service does not receive or dispatch remote actions | Not delivered |
 
 The standalone client requires explicit local consent and sends only the chosen

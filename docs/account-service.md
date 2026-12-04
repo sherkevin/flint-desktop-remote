@@ -72,5 +72,4 @@ Publish the standalone client directly from src/status-client.mjs alongside
 the static product site, preserving its source for inspection.
 
 Local status acceptance: seven account/status tests and four client tests
-passed in addition to the existing account and MCP regression tests. Production
-status registration remains subject to independent HTTPS smoke testing.
+passed in addition to the existing account and MCP regression tests. The approved live HTTPS status registration and heartbeat test passed from a separate client machine. Two account-owned registrations, cross-account revocation denial, owner revocation, disconnect, offline display and cleanup were verified. This does not establish remote command execution.
