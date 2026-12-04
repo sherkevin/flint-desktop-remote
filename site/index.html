@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Flint Remote：开源、自托管、显式授权的 MCP 设备接入工具。">
+<title>Flint Remote · 开物工具</title>
+<link rel="stylesheet" href="./site.css">
+<script src="./site.js" defer></script>
+</head>
+<body>
+<header class="nav"><div class="container nav-inner"><a href="./" class="brand"><span class="brandmark">F</span><span>Flint Remote</span></a><nav aria-label="导航"><a href="#features">产品特性</a><a href="#quickstart">快速开始</a><a href="#commands">命令参考</a><a href="https://github.com/sherkevin/flint-desktop-remote">GitHub ↗</a></nav><a class="button small secondary" href="../">所有工具</a></div></header>
+<main>
+<section class="hero"><div class="container hero-grid">
+<div><div class="eyebrow"><span class="dot"></span> OPEN SOURCE / MIT</div><h1>连接设备。<br>掌握自己的工具。</h1><p class="hero-desc">自托管 MCP 设备接入服务。复用 Desktop Commander 本地执行引擎，以显式授权的方式管理工作区。</p><div class="actions"><a class="button primary" href="#quickstart">开始使用 <span>→</span></a><a class="button secondary" href="https://github.com/sherkevin/flint-desktop-remote">查看源码 ↗</a></div><div class="release-note">v0.2.0 · 本地只读预览 · Node.js 22.12+</div></div>
+<div class="diagram"><div class="diagram-heading"><span>连接拓扑</span><span class="chip">LOCAL PREVIEW</span></div><div class="node"><span class="node-icon">M</span><div><strong>Agent / MCP Client</strong><small>标准 MCP 工具协议</small></div></div><div class="connector"><span>MCP</span></div><div class="node active"><span class="node-icon">F</span><div><strong>Flint Gateway</strong><small>设备认证 · 配对 · 调度</small></div><span class="node-state">本地</span></div><div class="connector"><span>设备主动请求</span></div><div class="node"><span class="node-icon">D</span><div><strong>设备端适配器</strong><small>Desktop Commander 本地引擎</small></div></div><div class="diagram-foot">显式授权 / 可撤销连接 / 指定只读工作区</div></div>
+</div></section>
+<section class="facts"><div class="container facts-grid"><div><small>LICENSE</small><b>MIT 开源</b></div><div><small>PROTOCOL</small><b>MCP</b></div><div><small>RUNTIME</small><b>Node.js 22.12+</b></div><div><small>STATUS</small><b>只读技术预览</b></div></div></section>
+<section class="container section" id="features"><div class="section-label">01 / PRODUCT</div><h2>简单接入，边界清晰。</h2><p class="muted intro">不依赖官方远程云，先把设备连接和授权机制做好。</p><div class="cards"><article class="card"><div class="symbol">01</div><h3>自主部署</h3><p>独立开源的网关和设备适配器，复用成熟的本地工具引擎。</p></article><article class="card"><div class="symbol">02</div><h3>显式设备授权</h3><p>短时配对码、设备独立凭据、前台确认、授权撤销。</p></article><article class="card"><div class="symbol">03</div><h3>标准 MCP 接入</h3><p>查询设备和选定工作区，按标准协议返回工具调用结果。</p></article></div></section>
+<section class="section alternate" id="quickstart"><div class="container"><div class="section-label">02 / QUICK START</div><h2>三步体验本地预览。</h2><p class="muted intro">当前版本只支持本机回环连接，不是已验收的公网远程控制服务。请选择自己拥有的非敏感测试目录。</p>
+<div class="steps"><article class="step"><span class="step-number">1</span><div><h3>准备源码与依赖</h3><p>安装 Node.js 22.12+。</p><div class="terminal"><div><span>Terminal</span><button data-copy="setup">复制</button></div><pre id="setup">git clone https://github.com/sherkevin/flint-desktop-remote.git
+cd flint-desktop-remote
+npm ci --ignore-scripts</pre></div></div></article>
+<article class="step"><span class="step-number">2</span><div><h3>启动网关</h3><p>创建私有配置并启动本地服务。</p><div class="terminal"><div><span>Gateway</span><button data-copy="gateway">复制</button></div><pre id="gateway">node src/cli.mjs init
+node src/cli.mjs gateway</pre></div><p class="smalltext">另开终端执行 <code>node src/cli.mjs enroll</code>，生成一次性配对码。</p></div></article>
+<article class="step"><span class="step-number">3</span><div><h3>连接设备</h3><p>安装固定版本引擎并指定测试工作区。</p><div class="terminal"><div><span>Device</span><button data-copy="device">复制</button></div><pre id="device">npm install --no-save --package-lock=false --ignore-scripts @wonderwhy-er/desktop-commander@0.3.4
+mkdir demo
+node src/cli.mjs connect --relay http://127.0.0.1:8787 --workspace ./demo</pre></div><p class="smalltext">输入 YES 和配对码，Ctrl+C 请求撤销会话。</p></div></article></div></div></section>
+<section class="container section" id="console"><div class="section-label">03 / DEVICE MANAGEMENT</div><h2>设备状态和授权，一处管理。</h2><div class="console-grid"><div><p class="muted intro">启动网关后，可在本地管理页查看设备、创建配对码、撤销权限。账号云后台仍待正式验收。</p><a class="button dark" href="http://127.0.0.1:8787/">打开本地管理页 →</a><p class="smalltext">本链接只访问您自己电脑的服务，不连接官网。</p></div><div class="mock"><div class="mock-header"><b>设备管理</b><span>界面示意</span></div><div class="mock-stats"><div><small>已配对设备</small><strong>02</strong></div><div><small>在线会话</small><strong>01</strong></div></div><div class="machine"><span class="machine-icon">W</span><div><b>Workstation</b><small>Windows · 示例设备</small></div><span class="status online">在线</span></div><div class="machine"><span class="machine-icon">L</span><div><b>Lab machine</b><small>Linux · 示例设备</small></div><span class="status">离线</span></div></div></div></section>
+<section class="section alternate" id="commands"><div class="container"><div class="section-label">04 / CLI REFERENCE</div><h2>常用指令。</h2><div class="command-list"><div><code>doctor</code><span>检查 Node.js、引擎和工作区</span></div><div><code>init</code><span>初始化私有网关配置</span></div><div><code>gateway</code><span>启动网关和本地管理页</span></div><div><code>enroll</code><span>生成一次性配对码</span></div><div><code>connect</code><span>前台确认并连接设备</span></div><div><code>devices</code><span>查询已配对设备</span></div><div><code>revoke --device ID</code><span>撤销指定设备</span></div></div><p class="smalltext">在源码目录中以 <code>node src/cli.mjs</code> 为前缀运行以上命令。</p></div></section>
+<section class="container section"><div class="download"><div><div class="section-label">05 / DOWNLOAD</div><h2>获取预览版。</h2><p>源码与自动构建产物均可在 GitHub 查看。正式公网中转、完整远程工具集和生产级账号管理尚未验收。</p></div><a class="button dark" href="https://github.com/sherkevin/flint-desktop-remote/actions">构建与下载 ↗</a></div></section>
+</main><footer><div class="container footer"><div><b>Flint Remote</b><p>独立开源项目，与 Desktop Commander 官方无隶属关系。</p></div><div><a href="https://github.com/sherkevin/flint-desktop-remote/blob/main/SECURITY.md">安全规范</a><a href="https://github.com/sherkevin/flint-desktop-remote/blob/main/LICENSE">MIT License</a></div></div></footer>
+</body></html>
