@@ -84,3 +84,7 @@ npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tg
 [状态客户端](https://flintw.com/tools/flint-remote/status-client.mjs)，执行 `node status-client.mjs`。
 客户端仅上报选择的标签、操作系统和状态时间，不支持远程命令或文件读取。
 状态会话最长 8 小时，Ctrl+C 请求断开。此功能和本地只读 MCP 网关相互独立。
+
+### Claude Code 账号状态查询
+
+新增独立、可撤销的只读 MCP 授权（有效期 8 小时）。详见 [控制端配置](docs/claude-controller.md)。不包含公网命令执行。

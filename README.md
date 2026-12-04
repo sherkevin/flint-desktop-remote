@@ -123,3 +123,7 @@ and run `node status-client.mjs` on an authorized machine. It requires foregroun
 consent and reports only a selected label, OS family and last-seen time. It has
 no command-receiving or file-access capability. It is independent of the local
 read-only MCP gateway and does not confer remote administration rights.
+
+### Claude Code account status MCP
+
+A short-lived, revocable read-only controller grant allows account-owned device status queries. See [controller setup](docs/claude-controller.md). This does not add remote command execution.

@@ -5,7 +5,7 @@
   <a class="quiet link-button" href="{% url 'inventory' %}{% if active_platform != 'all' %}?platform={{ active_platform }}{% endif %}">↻ 刷新</a>
 </section>
 <section class="device-summary">
-  <div class="summary-left"><span class="summary-dot"></span><div><strong>设备状态管理</strong><p>只显示本账号登记的设备。当前远程执行未启用。</p></div></div>
+  <div class="summary-left"><span class="summary-dot"></span><div><strong>设备状态管理</strong><p>只显示本账号登记的设备。当前远程执行未启用。 <a href="{% url 'controller-page' %}">MCP 查询授权 →</a></p></div></div>
   <form method="post" action="{% url 'status-invite' %}">{% csrf_token %}<input type="hidden" name="platform" value="{% if active_platform == 'all' %}windows{% else %}{{ active_platform }}{% endif %}"><button class="primary add-device" type="submit">＋ 添加设备</button></form>
 </section>
 <section class="card device-list">

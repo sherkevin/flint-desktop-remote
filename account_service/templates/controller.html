@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Flint Remote · MCP 授权{% endblock %}
+{% block content %}
+<section class="devices-heading"><div><a class="back-link" href="{% url 'inventory' %}">← 我的设备</a><h1>MCP 授权</h1><p class="muted">让 Claude Code 读取当前账号的设备列表和在线状态。</p></div></section>
+<article class="card setup-card">
+<p class="notice">仅设备状态查询，不授予远程执行、文件访问或其他账号权限。授权 8 小时有效，生成新授权会撤销旧授权。</p>
+{% if issued_key %}
+<h2>一次性显示的授权码</h2><p>请仅在你自己的控制端保存，不要发送到聊天或写进共享配置。</p>
+<div class="setup-command"><code id="controller-key" class="invite-code">{{ issued_key }}</code><button type="button" class="quiet" data-copy="controller-key">复制</button></div>
+{% endif %}
+<form method="post" action="{% url 'controller-issue' %}">{% csrf_token %}<button type="submit" class="primary">生成只读授权</button></form>
+{% for grant in grants %}{% if not grant.revoked_at %}<div class="device"><div><strong>设备状态查询授权</strong><p>到期：{{ grant.expires_at|date:"Y-m-d H:i" }} UTC</p></div><form method="post" action="{% url 'controller-revoke' grant.id %}">{% csrf_token %}<button class="quiet" type="submit">撤销</button></form></div>{% endif %}{% endfor %}
+<p class="muted"><a href="https://github.com/sherkevin/flint-desktop-remote/blob/main/docs/claude-controller.md">Claude Code 配置说明 ↗</a>。当前功能仍是只读设备状态预览。</p>
+</article>
+{% endblock %}

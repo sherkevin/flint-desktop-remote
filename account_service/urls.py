@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, status_views
+from . import views, status_views, controller_views
 base = "tools/flint-remote/account/"
 urlpatterns = [
     path(base, views.inventory, name="inventory"),
@@ -12,6 +12,10 @@ urlpatterns = [
     path(base+"api/status/register/", status_views.register_status, name="status-register"),
     path(base+"api/status/heartbeat/", status_views.heartbeat, name="status-heartbeat"),
     path(base+"api/status/disconnect/", status_views.disconnect, name="status-disconnect"),
+    path(base+"controller/", controller_views.controller_page, name="controller-page"),
+    path(base+"controller/issue/", controller_views.issue_controller, name="controller-issue"),
+    path(base+"controller/<uuid:grant_id>/revoke/", controller_views.revoke_controller, name="controller-revoke"),
+    path(base+"api/controller/devices/", controller_views.controller_devices, name="controller-devices"),
     path(base+"account.css", views.stylesheet, name="account-css"),
     path(base+"account.js", views.account_script, name="account-js"),
 ]

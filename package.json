@@ -9,7 +9,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test",
     "gateway": "node src/cli.mjs gateway",
     "device": "node src/cli.mjs connect",
     "test:upstream": "node scripts/verify-upstream.mjs"
