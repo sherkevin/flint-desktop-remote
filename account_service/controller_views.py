@@ -30,7 +30,7 @@ def issue_controller(request):
     with transaction.atomic():
         # One active read-only controller grant per account for this preview.
         ControllerGrant.objects.filter(owner=request.user,revoked_at__isnull=True).update(revoked_at=now)
-        ControllerGrant.objects.create(owner=request.user,key_digest=digest(key),expires_at=now+timedelta(hours=8))
+        ControllerGrant.objects.create(owner=request.user,key_digest=digest(key),expires_at=now+timedelta(hours=8),allow_probe=request.POST.get("allow_probe")=="1")
     return render(request,"controller.html",{"issued_key":key,"grants":ControllerGrant.objects.filter(owner=request.user,revoked_at__isnull=True,expires_at__gt=timezone.now()).order_by("-created_at")[:20]})
 
 @login_required

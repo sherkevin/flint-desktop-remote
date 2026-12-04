@@ -28,6 +28,7 @@ class AccountDeviceStatus(models.Model):
     last_seen_at = models.DateTimeField(null=True, blank=True)
     disconnected_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
+    allow_probe = models.BooleanField(default=False)
     status_key_digest = models.CharField(max_length=64, unique=True, null=True)
     key_expires_at = models.DateTimeField(null=True, blank=True)
 
@@ -57,7 +58,20 @@ class ControllerGrant(models.Model):
     """Short-lived grant to read account-owned device presence only."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    allow_probe = models.BooleanField(default=False)
     key_digest = models.CharField(max_length=64, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)
+
+class PresenceProbe(models.Model):
+    """Fixed, empty presence challenge. No task type, arguments or command payload."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    device = models.ForeignKey(AccountDeviceStatus, on_delete=models.CASCADE)
+    grant = models.ForeignKey(ControllerGrant, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["device", "expires_at"])]

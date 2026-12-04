@@ -38,3 +38,27 @@ test('standard MCP client discovers only account device query and returns actual
     assert.equal(forbidden.isError,true);
   }finally{await client.close();await server.close();}
 });
+test('live presence MCP tool returns only an acknowledgement for a registered device',async()=>{
+  const id='12345678-1234-1234-1234-123456789012';
+  const probe='12345678-1234-1234-1234-123456789013';
+  const calls=[];
+  const api=controllerApi('https://example.test/account/',synthetic,{fetcher:async(url,options)=>{
+    calls.push({url:url.href,method:options.method,body:options.body});
+    return new Response(JSON.stringify(options.method==='POST'?{probe_id:probe,expires_in:20}:{status:'responded',device_id:id,round_trip_ms:1700}));
+  }});
+  const server=createControllerServer(api,api.probe);
+  const client=new Client({name:'synthetic-probe',version:'1.0.0'});
+  const [ct,st]=InMemoryTransport.createLinkedPair();
+  try{
+    await server.connect(st);await client.connect(ct);
+    assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['list_devices','check_device_connection']);
+    const result=await client.callTool({name:'check_device_connection',arguments:{device_id:id}});
+    assert.deepEqual(JSON.parse(result.content[0].text),{status:'responded',device_id:id,round_trip_ms:1700});
+    assert.equal(calls.length,2);
+    assert.equal(calls[0].body,'{}');
+    assert.equal(calls[1].method,'GET');
+    const refused=await client.callTool({name:'check_device_connection',arguments:{device_id:id,extra:'not allowed'}});
+    assert.equal(refused.isError,true);
+    assert.equal(calls.length,2);
+  }finally{await client.close();await server.close();}
+});

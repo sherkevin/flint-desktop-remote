@@ -29,3 +29,17 @@ Status client SHA-256:
 c2fa3a810f89beea75e8e7085541b1ff2f709cca9dc3e152c976d073e4820c7f
 
 No complete remote administration or production security acceptance is claimed.
+
+
+## Fixed live-presence extension
+
+The new check_device_connection MCP tool sends an empty, single-use presence
+challenge to a registered foreground client which explicitly opted in. Both the
+account grant and device session must authorize this scope; a challenge expires
+after 20 seconds and the device may receive at most one per 20-second interval.
+No command, path, script, task type, or arbitrary data is transmitted.
+The response reports whether the device acknowledged and the measured
+server-side elapsed time (including polling delay, not network RTT alone).
+Django 27/27 and Node 22/22 passed, including cross-account denial, revocation,
+expiry, replay, payload rejection and old-client compatibility. Public
+integration acceptance is still pending.

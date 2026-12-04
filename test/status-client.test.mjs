@@ -37,3 +37,17 @@ test('revoked status credential is rejected',async()=>{
   const api=statusApi(base,{fetcher:async()=>new Response('{}',{status:401})});
   await assert.rejects(api.heartbeat('synthetic'),e=>e.status===401);
 });
+test('explicit status probe acknowledges only an empty fixed challenge',async()=>{
+  const id='12345678-1234-1234-1234-123456789012';
+  const seen=[];
+  const api=statusApi('https://example.test/account/',{fetcher:async(url,options)=>{
+    seen.push({url:url.href,body:JSON.parse(options.body)});
+    return new Response(JSON.stringify(url.pathname.endsWith('/reply/')?{status:'acknowledged'}:{probe_id:id}));
+  }});
+  assert.equal(await api.probeOnce('synthetic'),true);
+  assert.equal(seen.length,2);
+  assert.deepEqual(seen.map(x=>x.body),[{},{}]);
+  assert.ok(seen[1].url.endsWith('/probe/'+id+'/reply/'));
+  const bad=statusApi('https://example.test/account/',{fetcher:async()=>new Response(JSON.stringify({probe_id:id,extra:'not allowed'}))});
+  await assert.rejects(bad.probeOnce('synthetic'),/Unexpected/);
+});

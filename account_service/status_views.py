@@ -57,7 +57,9 @@ def register_status(request):
     if request.headers.get("Origin") or request.COOKIES:
         return error(403,"device client required")
     try:
-        data=body(request,["code","label","platform","consent"])
+        data=json.loads(request.body)
+        if request.content_type != "application/json" or len(request.body)>4096 or not isinstance(data,dict) or set(data) not in ({"code","label","platform","consent"},{"code","label","platform","consent","allow_probe"}) or type(data.get("allow_probe",False)) is not bool:
+            raise ValueError
         code,label,platform=data["code"],data["label"],data["platform"]
         if not isinstance(code,str) or not 32<=len(code)<=64 or not isinstance(label,str) or not 1<=len(label.strip())<=80 or platform not in dict(InventoryDevice.PLATFORMS) or data["consent"] is not True:
             raise ValueError
@@ -73,7 +75,7 @@ def register_status(request):
         if StatusInvitation.objects.filter(pk=item.pk,used_at__isnull=True,expires_at__gt=now).update(used_at=now)!=1:
             return error(403,"invitation already used")
         key=secrets.token_urlsafe(32)
-        record=AccountDeviceStatus.objects.create(owner=item.owner,label=label.strip(),platform=platform,status_key_digest=digest(key),key_expires_at=now+timedelta(hours=8),last_seen_at=now)
+        record=AccountDeviceStatus.objects.create(owner=item.owner,label=label.strip(),platform=platform,status_key_digest=digest(key),key_expires_at=now+timedelta(hours=8),last_seen_at=now,allow_probe=data.get("allow_probe",False))
     return JsonResponse({"device_id":str(record.id),"status_key":key,"expires_in":28800,"scope":"status-only"},status=201)
 
 def authorized_status_record(request):

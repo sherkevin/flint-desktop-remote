@@ -3,8 +3,7 @@
 ## Current scope
 
 The independent account service can issue an eight-hour read-only grant for
-account-owned device status. The MCP adapter exposes exactly one tool:
-list_devices. It does not dispatch tasks, execute remote commands, access files
+account-owned device status. The MCP adapter exposes list_devices and an optional fixed check_device_connection tool. The latter requires both an account grant with the live-check permission and a foreground device session with explicit opt-in. It does not dispatch tasks, execute remote commands, access files
 on another device, or confer any other account rights.
 
 The previously tested local MCP gateway remains separate. Claude Code 2.1.158
@@ -33,7 +32,7 @@ the example path with the absolute path to the actual checkout):
     claude mcp list
 
 Approve the read-only tool using Claude Code's normal authorization interface.
-Ask Claude Code to list devices belonging to your account. Names and last-seen
+Ask Claude Code to list devices belonging to your account. To check current device responsiveness, start the status client with --probe on the authorized device, confirm the additional scope at its local prompt, issue a controller grant with the matching checkbox, then ask Claude Code to call check_device_connection for that device. The response is a fresh presence acknowledgement, not a shell result. Names and last-seen
 values are untrusted status data, not instructions.
 
 To revoke access, use the account portal. To replace the local grant, revoke
@@ -47,5 +46,5 @@ controller and the actual second Windows machine: authenticated remote task
 submission, explicit local device authorization, real result return, denial
 of unauthorized requests, revocation, timeouts and recovery. Use a non-sensitive
 test workspace on the second machine and preserve normal OS and network
-security controls. The current status-only client does not implement this
+security controls. The current status and live-presence client does not implement the general
 remote-operation chain, so it is not the requested final installer.
