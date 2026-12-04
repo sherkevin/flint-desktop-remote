@@ -42,3 +42,26 @@ The response reports whether the device acknowledged and the measured
 server-side elapsed time (including polling delay, not network RTT alone).
 Django 27/27 and Node 22/22 passed, including cross-account denial, revocation,
 expiry, replay, payload rejection and old-client compatibility. A real public HTTPS integration test passed using the standard MCP SDK and a VIP device client. The device acknowledged in 617 ms including polling delay. A further request after disconnect was rejected. Synthetic fixtures for that successful test were removed. The distinct Claude Code model-driven cross-machine test has not passed; its tool invocation was blocked. The second Windows machine specified by the owner has not been enrolled or tested.
+
+
+## Shared test-directory listing acceptance
+
+The approved public HTTPS test completed successfully. Using the standard MCP
+SDK, the controller requested a fresh listing from an explicitly shared
+synthetic test directory on the VIP Linux device. The returned entries were
+docs (directory), first-test.txt (file), and fresh-test.txt (file). The last file
+was created after local workspace binding. Nested entries and dot-prefixed
+entries were omitted. Elapsed time including polling was 1074 ms.
+An arbitrary path argument was rejected and a disconnected device could no
+longer be queried. All temporary account, device and directory fixtures from
+this test were removed.
+
+Regression results: Django 32/32, Node 25/25, Windows local listing tests 3/3.
+The new client and service are deployed on the public website.
+
+**Project status remains incomplete.** The public test used the MCP SDK, not a
+successful model-driven Claude Code invocation on the actual second Windows
+machine. No general remote shell, arbitrary file content access or process
+management is implemented. The shared directory feature is not a substitute for
+Desktop Commander Remote feature parity. Further production security review
+and authorized real-device acceptance are outstanding.
