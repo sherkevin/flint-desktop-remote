@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from .models import StatusInvitation, AccountDeviceStatus, InventoryDevice
+from .platforms import PLATFORMS, selected_platform
 
 def digest(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
@@ -38,7 +39,7 @@ def issue_status_invite(request):
     with transaction.atomic():
         StatusInvitation.objects.filter(owner=request.user,used_at__isnull=True,expires_at__gt=now).update(expires_at=now)
         StatusInvitation.objects.create(owner=request.user,digest=digest(code),expires_at=now+timedelta(minutes=5))
-    return render(request,"status-invite.html",{"code":code})
+    return render(request,"status-invite.html",{"code":code,"platform_options":PLATFORMS[:3],"active_platform":(request.POST.get("platform") if request.POST.get("platform") in ("windows","macos","linux") else "windows")})
 
 @login_required
 @require_POST

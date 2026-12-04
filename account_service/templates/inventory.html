@@ -1,2 +1,32 @@
 {% extends "base.html" %}{% block title %}Flint Remote · 我的设备{% endblock %}
-{% block content %}<section class="heading"><p class="eyebrow">MY ACCOUNT / DEVICE INVENTORY</p><h1>我的设备</h1><p class="muted">当前账号：<strong>{{ user.username }}</strong>。仅显示本账号的设备记录。</p><div class="notice">状态登记仅显示设备主动上报的在线时间，不授予远程执行权限。手工目录记录不表示实际连接。</div></section><section class="stats"><article class="card"><span class="muted">状态登记设备</span><strong>{{ connected_devices|length }}</strong></article><article class="card"><span class="muted">远程执行</span><strong>未启用</strong></article></section><article class="card status-panel"><div class="panel-heading"><div><h2>实际状态登记</h2><p class="muted">前台客户端 · 仅状态上报 · <a href="{% url 'inventory' %}">刷新状态</a></p></div><form method="post" action="{% url 'status-invite' %}">{% csrf_token %}<button class="primary" type="submit">生成状态登记码</button></form></div>{% for device in connected_devices %}<div class="device"><div><strong>{{ device.label }}</strong><p>{{ device.platform }} · {% if device.last_seen_at %}最后上报 {{ device.last_seen_at|date:"Y-m-d H:i:s" }} UTC{% else %}等待首次上报{% endif %}</p></div><span class="status-tag {% if device.connection_state == 'online' %}online{% endif %}">{% if device.connection_state == "online" %}在线{% elif device.connection_state == "pending" %}待连接{% else %}离线{% endif %}</span><form method="post" action="{% url 'status-revoke' device.id %}">{% csrf_token %}<button class="quiet" type="submit">撤销登记</button></form></div>{% empty %}<div class="empty"><h3>暂无状态登记设备</h3><p>使用经过授权的状态客户端登记，手工目录不会显示为在线。</p></div>{% endfor %}</article><div class="inventory-layout"><article class="card"><h2>设备目录</h2>{% for device in devices %}<div class="device"><div><strong>{{ device.label }}</strong><p>{{ device.platform }} · 目录记录（非在线状态）</p></div><form method="post" action="{% url 'remove-device' device.id %}">{% csrf_token %}<button class="quiet" type="submit">删除记录</button></form></div>{% empty %}<div class="empty"><h3>尚无设备记录</h3><p>从右侧添加设备名称与操作系统。</p></div>{% endfor %}</article><article class="card"><h2>添加记录</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary" type="submit">添加设备记录</button></form></article></div>{% endblock %}
+{% block content %}
+<section class="devices-heading">
+  <div><p class="eyebrow">FLINT REMOTE / DEVICES</p><h1>我的设备</h1><p class="muted">{{ connected_devices|length }} 台设备 · {{ online_count }} 台在线</p></div>
+  <a class="quiet link-button" href="{% url 'inventory' %}{% if active_platform != 'all' %}?platform={{ active_platform }}{% endif %}">↻ 刷新</a>
+</section>
+<section class="device-summary">
+  <div class="summary-left"><span class="summary-dot"></span><div><strong>设备状态管理</strong><p>只显示本账号登记的设备。当前远程执行未启用。</p></div></div>
+  <form method="post" action="{% url 'status-invite' %}">{% csrf_token %}<input type="hidden" name="platform" value="{% if active_platform == 'all' %}windows{% else %}{{ active_platform }}{% endif %}"><button class="primary add-device" type="submit">＋ 添加设备</button></form>
+</section>
+<section class="card device-list">
+  <nav class="os-filters" aria-label="按操作系统筛选">
+    {% for tab in platform_tabs %}<a href="{% url 'inventory' %}{% if tab.slug != 'all' %}?platform={{ tab.slug }}{% endif %}" class="os-filter {% if tab.slug == active_platform %}selected{% endif %}" {% if tab.slug == active_platform %}aria-current="page"{% endif %}>{% if tab.slug != 'all' %}{% include "platform-icon.html" with slug=tab.slug %}{% endif %}{{ tab.name }} <span>{{ tab.count }}</span></a>{% endfor %}
+  </nav>
+  {% for group in platform_groups %}
+  <section class="platform-group" data-platform="{{ group.slug }}">
+    <h2>{{ group.name }} <span>{{ group.count }}</span></h2>
+    {% for device in group.rows %}
+    <div class="device-row">
+      {% include "platform-icon.html" with slug=group.slug %}
+      <div class="device-info"><strong>{{ device.label }}</strong><p>{{ device.platform }}{% if device.last_seen_at %} · 最近上报 {{ device.last_seen_at|date:"m-d H:i" }} UTC{% endif %}</p></div>
+      <span class="status-tag {% if device.connection_state == 'online' %}online{% endif %}"><i></i>{% if device.connection_state == "online" %}在线{% elif device.connection_state == "pending" %}待连接{% else %}离线{% endif %}</span>
+      <form method="post" action="{% url 'status-revoke' device.id %}">{% csrf_token %}<button class="quiet revoke-button" type="submit">移除</button></form>
+    </div>
+    {% endfor %}
+  </section>
+  {% empty %}
+  <div class="device-empty"><div class="empty-icon">＋</div><h2>{% if connected_devices %}此系统暂无设备{% else %}添加你的第一台设备{% endif %}</h2><p>选择对应的操作系统，在设备端运行状态客户端。</p><div class="empty-platforms">{% for platform in platform_options %}<form method="post" action="{% url 'status-invite' %}">{% csrf_token %}<input type="hidden" name="platform" value="{{ platform.slug }}"><button class="platform-choice" type="submit">{% include "platform-icon.html" with slug=platform.slug %}{{ platform.name }}</button></form>{% endfor %}</div></div>
+  {% endfor %}
+</section>
+<details class="card advanced-inventory" {% if form.errors %}open{% endif %}><summary>手工设备目录（非在线设备） <span>{{ devices|length }} 条</span></summary><div class="inventory-layout"><article><h2>目录记录</h2>{% for device in devices %}<div class="device"><div><strong>{{ device.label }}</strong><p>{{ device.platform }} · 手工记录</p></div><form method="post" action="{% url 'remove-device' device.id %}">{% csrf_token %}<button class="quiet" type="submit">删除记录</button></form></div>{% empty %}<p>暂无手工记录。</p>{% endfor %}</article><article><h2>添加记录</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary" type="submit">添加设备记录</button></form></article></div></details>
+{% endblock %}

@@ -1,2 +1,12 @@
-{% extends "base.html" %}{% block title %}Flint Remote · 设备状态登记{% endblock %}
-{% block content %}<section class="heading"><p class="eyebrow">STATUS / OWNER CONSENT</p><h1>登记设备状态</h1><p class="muted">仅登记设备名称、操作系统和在线时间，不授予远程执行、文件访问或命令接收权限。</p></section><article class="card"><h2>一次性状态登记码</h2>{% if error %}<p>{{ error }}</p>{% else %}<p>5 分钟有效；仅交给你自己拥有或已明确授权管理的设备。</p><p class="notice"><code class="invite-code">{{ code }}</code></p><p>在获准登记的设备上，先下载并检查 <a href="/tools/flint-remote/status-client.mjs" download>状态客户端</a>，再使用 Node.js 22.12+ 执行： <code>node status-client.mjs</code>。按提示确认授权，填写设备标签和上方登记码。每 30 秒发送状态；Ctrl+C 请求断开，最长有效期 8 小时。</p>{% endif %}<p><a href="{% url 'inventory' %}">返回设备目录 →</a></p></article>{% endblock %}
+{% extends "base.html" %}{% block title %}Flint Remote · 添加设备{% endblock %}
+{% block content %}
+<section class="devices-heading"><div><a class="back-link" href="{% url 'inventory' %}">← 我的设备</a><h1>添加设备</h1><p class="muted">在你的设备上运行客户端，完成状态登记。</p></div></section>
+<article class="card setup-card">
+{% if error %}<p>{{ error }}</p>{% else %}
+<div class="setup-step"><span class="step-index">1</span><div><h2>选择操作系统</h2><div class="setup-tabs" role="group" aria-label="操作系统">{% for platform in platform_options %}<button class="platform-choice {% if platform.slug == active_platform %}selected{% endif %}" type="button" data-platform-tab="{{ platform.slug }}" aria-pressed="{% if platform.slug == active_platform %}true{% else %}false{% endif %}">{% include "platform-icon.html" with slug=platform.slug %}{{ platform.name }}</button>{% endfor %}</div><p class="muted">需要 Node.js 22.12+。<a href="https://nodejs.org/" rel="noreferrer">获取 Node.js ↗</a></p></div></div>
+<div class="setup-step"><span class="step-index">2</span><div><h2>下载并启动</h2><a class="primary link-button download-client" href="/tools/flint-remote/status-client.mjs" download>下载状态客户端 ↓</a>{% for platform in platform_options %}<div class="setup-platform" data-platform-panel="{{ platform.slug }}" {% if platform.slug != active_platform %}hidden{% endif %}><p>打开{{ platform.shell }}，进入下载目录，运行：</p><div class="setup-command"><code id="launch-{{ platform.slug }}">{{ platform.command }}</code><button type="button" class="quiet" data-copy="launch-{{ platform.slug }}">复制</button></div></div>{% endfor %}</div></div>
+<div class="setup-step"><span class="step-index">3</span><div><h2>确认登记</h2><p>在客户端确认授权，输入设备名称和下面的登记码。</p><div class="setup-command"><code class="invite-code" id="status-code">{{ code }}</code><button type="button" class="quiet" data-copy="status-code">复制</button></div><p class="muted">一次性状态登记码 · 5 分钟有效</p><a class="quiet link-button" href="{% url 'inventory' %}">返回我的设备</a></div></div>
+<div class="setup-note">仅状态上报。不会执行命令或读取文件。保持终端打开；Ctrl+C 停止，最长会话 8 小时。</div>
+{% endif %}
+</article>
+{% endblock %}

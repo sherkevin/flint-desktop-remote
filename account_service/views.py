@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.cache import never_cache
 from .forms import AccountLoginForm, RegistrationForm, InventoryForm
 from .models import Invitation, InventoryDevice, AccountDeviceStatus
+from .platforms import PLATFORMS, selected_platform
 
 class AccountLogin(LoginView):
     template_name = "login.html"
@@ -57,7 +58,15 @@ def inventory(request):
             obj.save()
             return redirect("inventory")
     devices = InventoryDevice.objects.filter(owner=request.user)
-    return render(request,"inventory.html",{"form":form,"devices":devices,"connected_devices":AccountDeviceStatus.objects.filter(owner=request.user,revoked_at__isnull=True)})
+    connected = list(AccountDeviceStatus.objects.filter(owner=request.user,revoked_at__isnull=True))
+    active = selected_platform(request.GET.get("platform"))
+    groups = []
+    for platform in PLATFORMS:
+        rows = [d for d in connected if d.platform == platform["name"]]
+        groups.append({**platform, "rows": rows, "count": len(rows)})
+    tabs = [{"name": "全部", "slug": "all", "count": len(connected)}] + groups
+    groups = [g for g in groups if g["rows"] and (active == "all" or active == g["slug"])]
+    return render(request,"inventory.html",{"form":form,"devices":devices,"connected_devices":connected,"platform_tabs":tabs,"platform_groups":groups,"active_platform":active,"online_count":sum(d.connection_state=="online" for d in connected),"platform_options":PLATFORMS[:3]})
 
 @login_required
 @require_POST
@@ -70,3 +79,8 @@ def remove_device(request, device_id):
 @require_http_methods(["GET"])
 def stylesheet(request):
     return HttpResponse((Path(__file__).resolve().parent/"static"/"account.css").read_bytes(),content_type="text/css; charset=utf-8")
+
+
+@require_http_methods(["GET"])
+def account_script(request):
+    return HttpResponse((Path(__file__).resolve().parent/"static"/"account.js").read_bytes(),content_type="application/javascript; charset=utf-8")

@@ -13,4 +13,5 @@ urlpatterns = [
     path(base+"api/status/heartbeat/", status_views.heartbeat, name="status-heartbeat"),
     path(base+"api/status/disconnect/", status_views.disconnect, name="status-disconnect"),
     path(base+"account.css", views.stylesheet, name="account-css"),
+    path(base+"account.js", views.account_script, name="account-js"),
 ]
