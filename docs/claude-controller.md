@@ -3,8 +3,7 @@
 ## Current scope
 
 The independent account service can issue an eight-hour read-only grant for
-account-owned device status. The MCP adapter exposes list_devices and an optional fixed check_device_connection tool. The latter requires both an account grant with the live-check permission and a foreground device session with explicit opt-in. It does not dispatch tasks, execute remote commands, access files
-on another device, or confer any other account rights.
+account-owned device status. The MCP adapter exposes list_devices, an optional fixed check_device_connection tool, and an optional list_workspace names-only tool. The latter requires both an account grant with the live-check permission and a foreground device session with explicit opt-in. It does not execute remote commands, read file contents, write files, or confer any other account rights.
 
 The previously tested local MCP gateway remains separate. Claude Code 2.1.158
 successfully completed HTTP MCP connection discovery against that gateway in a
@@ -48,3 +47,26 @@ of unauthorized requests, revocation, timeouts and recovery. Use a non-sensitive
 test workspace on the second machine and preserve normal OS and network
 security controls. The current status and live-presence client does not implement the general
 remote-operation chain, so it is not the requested final installer.
+
+
+## Optional shared test directory
+
+On a device you own or have permission to manage, create or select a dedicated
+non-sensitive test folder. Start the foreground client with the local path:
+
+    node status-client.mjs --workspace LOCAL_TEST_DIRECTORY
+
+Inspect the displayed path and sample listing before agreeing to share.
+The controller grant must also enable the separate shared-directory checkbox.
+Then call list_workspace with the device ID only. Each call obtains a fresh,
+non-recursive listing of up to 32 immediate names and their file/directory type.
+Dot-prefixed entries, symlinks and unsupported entries are omitted. Other
+platform-specific hidden attributes are not detected. No absolute path or
+file content is transmitted. The client does not implement a filesystem sandbox:
+the selected directory must not contain confidential names.
+
+Requests expire after 20 seconds. The server clears the current result after
+delivery, disconnect, or revocation. An expired result is inaccessible and
+is cleared during polling/cleanup. Temporary SQLite data or backups may retain
+historical bytes, so this is not a guarantee of secure deletion. Neither
+this tool nor the connectivity check implements arbitrary remote operations.

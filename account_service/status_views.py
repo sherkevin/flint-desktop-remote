@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
-from .models import StatusInvitation, AccountDeviceStatus, InventoryDevice
+from .models import StatusInvitation, AccountDeviceStatus, InventoryDevice, WorkspaceListing
 from .platforms import PLATFORMS, selected_platform
 
 def digest(s):
@@ -47,6 +47,7 @@ def revoke_status(request, device_id):
     count=AccountDeviceStatus.objects.filter(owner=request.user,id=device_id,revoked_at__isnull=True).update(revoked_at=timezone.now(),status_key_digest=None)
     if count!=1:
         raise Http404
+    WorkspaceListing.objects.filter(device_id=device_id).delete()
     return redirect("inventory")
 
 @csrf_exempt
@@ -58,7 +59,7 @@ def register_status(request):
         return error(403,"device client required")
     try:
         data=json.loads(request.body)
-        if request.content_type != "application/json" or len(request.body)>4096 or not isinstance(data,dict) or set(data) not in ({"code","label","platform","consent"},{"code","label","platform","consent","allow_probe"}) or type(data.get("allow_probe",False)) is not bool:
+        if request.content_type != "application/json" or len(request.body)>4096 or not isinstance(data,dict) or not {"code","label","platform","consent"} <= set(data) or set(data)-{"code","label","platform","consent","allow_probe","allow_workspace_listing"} or type(data.get("allow_probe",False)) is not bool or type(data.get("allow_workspace_listing",False)) is not bool:
             raise ValueError
         code,label,platform=data["code"],data["label"],data["platform"]
         if not isinstance(code,str) or not 32<=len(code)<=64 or not isinstance(label,str) or not 1<=len(label.strip())<=80 or platform not in dict(InventoryDevice.PLATFORMS) or data["consent"] is not True:
@@ -75,7 +76,7 @@ def register_status(request):
         if StatusInvitation.objects.filter(pk=item.pk,used_at__isnull=True,expires_at__gt=now).update(used_at=now)!=1:
             return error(403,"invitation already used")
         key=secrets.token_urlsafe(32)
-        record=AccountDeviceStatus.objects.create(owner=item.owner,label=label.strip(),platform=platform,status_key_digest=digest(key),key_expires_at=now+timedelta(hours=8),last_seen_at=now,allow_probe=data.get("allow_probe",False))
+        record=AccountDeviceStatus.objects.create(owner=item.owner,label=label.strip(),platform=platform,status_key_digest=digest(key),key_expires_at=now+timedelta(hours=8),last_seen_at=now,allow_probe=data.get("allow_probe",False),allow_workspace_listing=data.get("allow_workspace_listing",False))
     return JsonResponse({"device_id":str(record.id),"status_key":key,"expires_in":28800,"scope":"status-only"},status=201)
 
 def authorized_status_record(request):
@@ -120,4 +121,5 @@ def disconnect(request):
     changed=AccountDeviceStatus.objects.filter(pk=record.pk,revoked_at__isnull=True,status_key_digest=record.status_key_digest).update(disconnected_at=timezone.now(),status_key_digest=None)
     if changed!=1:
         return error(401,"status credential invalid")
+    WorkspaceListing.objects.filter(device=record).delete()
     return JsonResponse({"status":"disconnected"})

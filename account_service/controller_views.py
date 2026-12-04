@@ -9,7 +9,7 @@ from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
-from .models import ControllerGrant, AccountDeviceStatus
+from .models import ControllerGrant, AccountDeviceStatus, WorkspaceListing
 
 def digest(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
@@ -30,7 +30,8 @@ def issue_controller(request):
     with transaction.atomic():
         # One active read-only controller grant per account for this preview.
         ControllerGrant.objects.filter(owner=request.user,revoked_at__isnull=True).update(revoked_at=now)
-        ControllerGrant.objects.create(owner=request.user,key_digest=digest(key),expires_at=now+timedelta(hours=8),allow_probe=request.POST.get("allow_probe")=="1")
+        WorkspaceListing.objects.filter(grant__owner=request.user).delete()
+        ControllerGrant.objects.create(owner=request.user,key_digest=digest(key),expires_at=now+timedelta(hours=8),allow_probe=request.POST.get("allow_probe")=="1",allow_workspace_listing=request.POST.get("allow_workspace_listing")=="1")
     return render(request,"controller.html",{"issued_key":key,"grants":ControllerGrant.objects.filter(owner=request.user,revoked_at__isnull=True,expires_at__gt=timezone.now()).order_by("-created_at")[:20]})
 
 @login_required
@@ -39,6 +40,7 @@ def revoke_controller(request, grant_id):
     updated=ControllerGrant.objects.filter(id=grant_id,owner=request.user,revoked_at__isnull=True).update(revoked_at=timezone.now())
     if updated!=1:
         raise Http404
+    WorkspaceListing.objects.filter(grant_id=grant_id).delete()
     return redirect("controller-page")
 
 @never_cache
