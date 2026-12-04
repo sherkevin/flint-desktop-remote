@@ -113,3 +113,13 @@ before use. A published npm registry package and signed release are not yet avai
 ## Independent account console
 
 The Django account service provides invitation-only registration, login and an account-isolated device inventory. It is separate from the local gateway and does not provide live device pairing or remote execution. See [account service documentation](docs/account-service.md) and the [account preview](https://flintw.com/tools/flint-remote/account/login/).
+
+
+### Account-linked device status (preview)
+
+Create a one-time registration code in the account console, download and inspect
+the [standalone status client](https://flintw.com/tools/flint-remote/status-client.mjs),
+and run `node status-client.mjs` on an authorized machine. It requires foreground
+consent and reports only a selected label, OS family and last-seen time. It has
+no command-receiving or file-access capability. It is independent of the local
+read-only MCP gateway and does not confer remote administration rights.

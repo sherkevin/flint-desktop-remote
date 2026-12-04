@@ -11,7 +11,9 @@ test('static product page references bundled assets and valid section anchors',a
   }
   assert.match(html,/本地只读预览/);
   assert.match(html,/releases\/download\/v0\.2\.0-preview\.1\/flint-remote-device-preview-0\.2\.0\.tgz/);
-  assert.match(html,/独立账号中心已上线/);
+  assert.match(html,/独立账号中心支持登录/);
+  assert.match(html,/href="\.\/status-client\.mjs"/);
+  assert.match(html,/公网远程执行和生产级安全验收尚未完成/);
 });
 test('Tools index retains the existing remote assistance link',async()=>{
   const html=await readFile(new URL('../site/tools-index/index.html',import.meta.url),'utf8');

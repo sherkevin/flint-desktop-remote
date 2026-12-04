@@ -25,6 +25,7 @@ async function main(){
   if(command==='help'||command==='--help'){
     console.log(`Flint Remote · 0.2.0 · read-only workspace preview
 Usage:
+  flint-remote status [--account HTTPS_URL]
   flint-remote doctor [--workspace DIRECTORY] [--executor ENTRY]
   flint-remote init [--state DIR] [--port PORT]
   flint-remote gateway [--state DIR]
@@ -38,6 +39,7 @@ session-bound and read-only. No remote shell or file-write interface.`);
     return;
   }
   if(command==='connect')return connectInteractive(args);
+  if(command==='status'){const {main}=await import('./status-client.mjs');return main(args);}
   if(command==='doctor'){
     const [major,minor]=process.versions.node.split('.').map(Number);
     const runtimeOK=major>22||(major===22&&minor>=12);

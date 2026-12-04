@@ -76,3 +76,11 @@ npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tg
 ## 独立账号中心
 
 账号服务采用 Django，支持邀请码注册、登录和独立的个人设备目录。设备目录不代表真实机器在线或远程执行授权。参见 [账号中心预览](https://flintw.com/tools/flint-remote/account/login/) 和 [自托管文档](docs/account-service.md)。
+
+
+### 设备状态登记（账号预览）
+
+登录账号中心生成一次性状态登记码，再在授权设备下载并检查
+[状态客户端](https://flintw.com/tools/flint-remote/status-client.mjs)，执行 `node status-client.mjs`。
+客户端仅上报选择的标签、操作系统和状态时间，不支持远程命令或文件读取。
+状态会话最长 8 小时，Ctrl+C 请求断开。此功能和本地只读 MCP 网关相互独立。

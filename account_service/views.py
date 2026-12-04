@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.cache import never_cache
 from .forms import AccountLoginForm, RegistrationForm, InventoryForm
-from .models import Invitation, InventoryDevice
+from .models import Invitation, InventoryDevice, AccountDeviceStatus
 
 class AccountLogin(LoginView):
     template_name = "login.html"
@@ -57,7 +57,7 @@ def inventory(request):
             obj.save()
             return redirect("inventory")
     devices = InventoryDevice.objects.filter(owner=request.user)
-    return render(request,"inventory.html",{"form":form,"devices":devices})
+    return render(request,"inventory.html",{"form":form,"devices":devices,"connected_devices":AccountDeviceStatus.objects.filter(owner=request.user,revoked_at__isnull=True)})
 
 @login_required
 @require_POST

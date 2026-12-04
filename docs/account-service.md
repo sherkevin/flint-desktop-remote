@@ -10,9 +10,7 @@ All six dependencies are version- and hash-pinned in account_service/requirement
 ## Scope
 
 The account console supports invitation-only registration, login, logout and a
-persistent, account-isolated device inventory. Inventory entries are manually
-created records, not registered agents, and cannot confer remote execution
-permissions or show live connectivity. No existing website account database is
+persistent, account-isolated device inventory. Manual inventory entries are not registered agents. A separate status-only registration records explicitly authorized client heartbeats; it cannot confer execution permissions. No existing website account database is
 used. This is not a production remote-control console.
 
 ## Local development
@@ -52,10 +50,27 @@ an authorized operator; public email reset is not implemented.
 
 Current coverage: invitation replay/expiry, hashed passwords, CSRF, session
 logout, account isolation, ownership checks, login lockouts and escaped
-user-controlled names. No shell, file transfer, remote MCP or agent pairing
-endpoint is exposed by the account service. Remote operations require a separate
+user-controlled names. No shell, file transfer or remote MCP endpoint is exposed by the account service. The separate status endpoints register only status reporting, never command dispatch. Remote operations require a separate
 reviewed authorization and device-consent design.
 
 ## Deployment status (2026-12-04)
 
-Six account acceptance tests passed twice, and the existing JavaScript suite passed 13/13. The independent account service was deployed on the public HTTPS site; registration, login and CSS routes return HTTP 200, and anonymous access to the inventory redirects to login. The live two-account registration and isolation check is pending the authorized remote-tool review. No live account isolation or remote control acceptance is claimed.
+Six account acceptance tests passed twice, and the existing JavaScript suite passed 13/13. The independent account service was deployed on the public HTTPS site; registration, login and CSS routes return HTTP 200, and anonymous access to the inventory redirects to login. The authorized live two-account HTTPS check passed registration, login, secure cookies, HSTS, isolation, denied unauthorized removal and logout. Temporary synthetic account fixtures were removed. No remote control acceptance is claimed.
+
+## Status registration
+
+The status client and the independent account service exchange an expiring,
+one-use invitation and a separate eight-hour status credential. The browser
+session is never reused as a device credential. The server stores only the
+credential digest, owner, user-selected label, OS family, and timestamps.
+The client sends empty heartbeats every 30 seconds; the UI marks a registration
+offline after 90 seconds without a heartbeat. These are client-reported status
+records, not proof of trusted hardware. The foreground client does not accept
+instructions, read files, create a background service, or persist its credential.
+
+Publish the standalone client directly from src/status-client.mjs alongside
+the static product site, preserving its source for inspection.
+
+Local status acceptance: seven account/status tests and four client tests
+passed in addition to the existing account and MCP regression tests. Production
+status registration remains subject to independent HTTPS smoke testing.

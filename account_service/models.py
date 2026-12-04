@@ -17,3 +17,38 @@ class InventoryDevice(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+class AccountDeviceStatus(models.Model):
+    """An owner-authorized status-only device registration, never an execution grant."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    label = models.CharField(max_length=80)
+    platform = models.CharField(max_length=20, choices=InventoryDevice.PLATFORMS)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    disconnected_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    status_key_digest = models.CharField(max_length=64, unique=True, null=True)
+    key_expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def connection_state(self):
+        from django.utils import timezone
+        from datetime import timedelta
+        now = timezone.now()
+        if self.revoked_at:
+            return "revoked"
+        if not self.last_seen_at:
+            return "pending"
+        if self.disconnected_at or not self.key_expires_at or self.key_expires_at <= now:
+            return "offline"
+        return "online" if self.last_seen_at >= now - timedelta(seconds=90) else "offline"
+
+class StatusInvitation(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
