@@ -1,0 +1,33 @@
+name: Device package preview
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build isolated preview package
+        run: |
+          dir="$(node scripts/prepare-device-package.mjs)"
+          cd "$dir"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cp package-lock.json npm-shrinkwrap.json
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          npm pack --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/dist"
+      - name: Verify packaged install in a clean directory
+        run: |
+          tarball="$GITHUB_WORKSPACE/dist/flint-remote-device-preview-0.2.0.tgz"
+          mkdir -p "$RUNNER_TEMP/flint-package-smoke"
+          cd "$RUNNER_TEMP/flint-package-smoke"
+          npm exec --yes --ignore-scripts --package="$tarball" -- flint-remote doctor --workspace .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flint-remote-device-preview
+          path: dist/*.tgz

@@ -61,3 +61,14 @@ flowchart TD
 一次性配对、独立凭据、显式本地同意、撤销授权、固定只读工具。不得绕过客户安全策略，不得公开暴露当前预览服务。完整终端权限、跨网 TLS 连接、持久化设备身份和独立安全验收仍是后续门槛。
 
 MIT 许可证；与 Desktop Commander 官方远程服务独立。
+
+## 设备安装包预览
+
+Device package preview 工作流会构建包含固定版本本地执行引擎的 npm 压缩包。
+工作流成功后，从 GitHub Actions 下载并解压产物，可使用 Node.js 22.12+ 在本地检查：
+
+```bash
+npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tgz -- flint-remote doctor
+```
+
+这是本地只读预览包，尚未发布 npm 正式版本或签名安装包。

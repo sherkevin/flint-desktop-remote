@@ -95,3 +95,17 @@ npm test
 To test a real installed upstream executor, set the `FLINT_TEST_DC_ENTRY` environment variable to its local JavaScript entry point. The fixture is created and removed within the repository's ignored runtime directory. Otherwise the integration test uses a fake executor. Run `npm run test:upstream` after installing the pinned upstream package to explicitly exercise the real tool engine.
 
 MIT · Independent project; not affiliated with Desktop Commander.
+
+### Device package preview
+
+The Device package preview workflow builds a standalone npm archive with the pinned
+local execution engine. After that workflow passes, download the archive from its
+GitHub Actions artifacts and extract it. With Node.js 22.12+ installed, inspect the
+package locally using:
+
+```bash
+npm exec --yes --ignore-scripts --package=./flint-remote-device-preview-0.2.0.tgz -- flint-remote doctor
+```
+
+The archive is a read-only local preview, not a production installer. Review it
+before use. A published npm registry package and signed release are not yet available.
