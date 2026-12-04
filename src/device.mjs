@@ -19,14 +19,25 @@ async function post(base,route,body,key,signal){
   if(!r.ok)throw Object.assign(Error('relay request rejected: '+r.status),{status:r.status});
   return await r.json();
 }
+export async function disconnect({relay,deviceToken}){
+  return post(validateRelay(relay),'/v1/disconnect',{},deviceToken);
+}
 export async function pair({relay,code,name,signal}){
   return post(validateRelay(relay),'/v1/pair',{code,name},undefined,signal);
 }
 // The remote peer cannot specify a path, command, executable, or tool name.
 // The operator selects an isolated test directory on the local machine.
-export async function createExecutor({workspace,desktopCommanderPath,isolatedHome}){
+export function resolveDesktopCommander(){
+  try{return createRequire(import.meta.url).resolve('@wonderwhy-er/desktop-commander/dist/index.js');}
+  catch{throw Error('Desktop Commander dependency is unavailable. Install the pinned upstream package as described in the README (Node.js 22.12+) or specify a verified local entry with --executor.');}
+}
+export async function inspectWorkspace(workspace){
   const root=await fs.realpath(workspace);
   if(!(await fs.stat(root)).isDirectory())throw Error('workspace must be a directory');
+  return root;
+}
+export async function createExecutor({workspace,desktopCommanderPath,isolatedHome}){
+  const root=await inspectWorkspace(workspace);
   if(!desktopCommanderPath)throw Error('explicit local Desktop Commander entry point required');
   const home=await fs.realpath(isolatedHome);
   if(home===os.homedir())throw Error('isolated configuration directory required');
@@ -68,28 +79,33 @@ export async function connectInteractive(args=process.argv.slice(2)){
   for(const k of ['--relay','--workspace'])if(!args.includes(k)||!opt(k))throw Error('required: --relay URL --workspace TEST_DIRECTORY');
   const relay=validateRelay(opt('--relay'));
   const ui=createInterface({input:process.stdin,output:process.stdout});
-  let executor, temporaryHome;
+  let executor, temporaryHome, deviceToken;
   const stop=new AbortController();
   process.once('SIGINT',()=>stop.abort());
   process.once('SIGTERM',()=>stop.abort());
   try{
+    const workspace=await inspectWorkspace(opt('--workspace'));
     console.log('Flint Remote read-only preview. Relay: '+relay);
+    console.log('Selected workspace: '+workspace);
     console.log('Only device status and listing of your selected test directory are permitted. Ctrl+C disconnects. No background service is installed.');
     if((await ui.question('Authorize this connection for this session? Type YES: ')).trim()!=='YES')return;
     const code=(await ui.question('Enter single-use enrollment code: ')).trim();
     ui.close();
-    let entry=args.includes('--executor')?opt('--executor'):null;
-    if(!entry){try{entry=createRequire(import.meta.url).resolve('@wonderwhy-er/desktop-commander/dist/index.js');}catch{throw Error('Desktop Commander dependency is unavailable. Install the pinned upstream package as described in the README (Node.js 22.12+) or specify a verified local entry with --executor.');}}
+    const entry=args.includes('--executor')?opt('--executor'):resolveDesktopCommander();
     let home=args.includes('--isolated-home')?opt('--isolated-home'):null;
     if(!home){const parent=process.env.FLINT_LOCAL_STATE || path.join(os.homedir(),'.flint-remote');await fs.mkdir(parent,{recursive:true,mode:0o700});temporaryHome=await fs.mkdtemp(path.join(parent,'session-'));home=temporaryHome;}
-    executor=await createExecutor({workspace:opt('--workspace'),desktopCommanderPath:entry,isolatedHome:home});
-    const {deviceToken}=await pair({relay,code,name:os.hostname().slice(0,64),signal:stop.signal});
+    executor=await createExecutor({workspace,desktopCommanderPath:entry,isolatedHome:home});
+    ({deviceToken}=await pair({relay,code,name:os.hostname().slice(0,64),signal:stop.signal}));
     console.log('Connected. Ctrl+C disconnects.');
     while(!stop.signal.aborted){
       try{await pollOnce({relay,deviceToken,executor,signal:stop.signal});}
       catch(e){if(e.status===401){console.log('Device authorization revoked. Disconnected.');break;}if(stop.signal.aborted)break;console.log('Connection interrupted; retrying.');}
       await sleep(750,undefined,{signal:stop.signal}).catch(()=>{});
     }
-  }finally{ui.close();if(executor)await executor.close();if(temporaryHome)await fs.rm(temporaryHome,{recursive:true,force:true});}
+  }finally{
+    ui.close();
+    if(deviceToken){try{await disconnect({relay,deviceToken});}catch(e){if(e.status!==401)console.error('Disconnect notification failed; ask the gateway owner to revoke this device.');}}
+    try{if(executor)await executor.close();}finally{if(temporaryHome)await fs.rm(temporaryHome,{recursive:true,force:true});}
+  }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)connectInteractive().catch(e=>{console.error(e.message);process.exitCode=1;});

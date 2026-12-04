@@ -46,7 +46,7 @@ npm install --no-save --package-lock=false --ignore-scripts @wonderwhy-er/deskto
 node src/cli.mjs connect --relay http://127.0.0.1:8787 --workspace ./demo
 ```
 
-Type YES and enter the short-lived code when prompted. Ctrl+C disconnects. This version is for same-host loopback testing, **not** cross-network production operation.
+Type YES and enter the short-lived code when prompted. Ctrl+C requests immediate session revocation. If disconnected from the network before revocation is acknowledged, ask the gateway owner to revoke the device. This version is for same-host loopback testing, **not** cross-network production operation.
 
 ### 3. Connect an MCP client
 
@@ -82,12 +82,16 @@ The project reuses the [Desktop Commander local MCP engine](https://github.com/w
 
 See [security policy](SECURITY.md), [requirements](docs/PRD.md), [architecture decision](docs/ADR-001.md) and [verification](docs/verification.md).
 
+## Installation check
+
+Run `node src/cli.mjs doctor --workspace ./demo` to check the Node runtime, local tool engine and workspace before pairing.
+
 ## Development
 
 ```bash
 npm test
 ```
 
-To test a real installed upstream executor, set the `FLINT_TEST_DC_ENTRY` environment variable to its local JavaScript entry point. The fixture is created and removed within the repository's ignored runtime directory. Otherwise the integration test uses a fake executor.
+To test a real installed upstream executor, set the `FLINT_TEST_DC_ENTRY` environment variable to its local JavaScript entry point. The fixture is created and removed within the repository's ignored runtime directory. Otherwise the integration test uses a fake executor. Run `npm run test:upstream` after installing the pinned upstream package to explicitly exercise the real tool engine.
 
 MIT · Independent project; not affiliated with Desktop Commander.

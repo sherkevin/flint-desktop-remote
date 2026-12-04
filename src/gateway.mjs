@@ -31,6 +31,12 @@ export function createGateway({adminToken,controllerToken,timeoutMs=12000,audit=
     clearTimeout(j.timer); jobs.delete(j.id);
     err ? j.reject(err) : j.resolve(val);
   };
+  function removeDevice(d,event){
+    devices.delete(d.id);
+    d.revoked=true; d.key='';
+    for(const j of [...jobs.values()])if(j.deviceId===d.id)endJob(j,Error('device disconnected'));
+    log(event,{deviceId:d.id});
+  }
   function getDevice(req){
     const key=token(req); if(!key) throw fail(401,'device authorization required');
     const d=[...devices.values()].find(d=>!d.revoked && same(d.key,key));
@@ -100,9 +106,11 @@ export function createGateway({adminToken,controllerToken,timeoutMs=12000,audit=
         if(!same(token(req),adminToken))throw fail(401,'admin authorization required');
         const b=await readBody(req),d=devices.get(b.deviceId);
         if(!d)throw fail(404,'device not found');
-        d.revoked=true; d.key='';
-        for(const j of [...jobs.values()])if(j.deviceId===d.id)endJob(j,Error('device revoked'));
-        log('revoked',{deviceId:d.id});return send(res,200,{revoked:true});
+        removeDevice(d,'revoked');return send(res,200,{revoked:true});
+      }
+      if(pathname==='/v1/disconnect'){
+        const d=getDevice(req);removeDevice(d,'disconnected');
+        return send(res,200,{disconnected:true});
       }
       if(pathname==='/v1/poll'){
         const d=getDevice(req);

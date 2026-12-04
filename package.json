@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node --test",
     "gateway": "node src/cli.mjs gateway",
-    "device": "node src/cli.mjs connect"
+    "device": "node src/cli.mjs connect",
+    "test:upstream": "node scripts/verify-upstream.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

@@ -34,7 +34,9 @@ npm install --no-save --package-lock=false --ignore-scripts @wonderwhy-er/deskto
 node src/cli.mjs connect --relay http://127.0.0.1:8787 --workspace ./demo
 ```
 
-输入 YES 和配对码。Ctrl+C 断开，不后台安装服务。
+输入 YES 和配对码。Ctrl+C 断开并请求撤销当前设备授权；若断网导致撤销未确认，需要由网关管理员撤销。不会后台安装服务。
+
+配对前可运行 `node src/cli.mjs doctor --workspace ./demo` 检查 Node.js、执行引擎和目录。
 
 MCP 地址：`http://127.0.0.1:8787/mcp`。控制端令牌由 init 生成，存储在本地私有 gateway.json 中；不得共享管理员令牌。
 

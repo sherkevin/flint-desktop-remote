@@ -57,3 +57,27 @@ test('enrollment expires and invalid input is rejected',async()=>{
     }finally{Date.now=now;}
   });
 });
+
+test('disconnect revokes its own session and does not revoke another device',async()=>{
+  await fixture(async({post,enroll,adminToken})=>{
+    const a=await enroll('synthetic-a'),b=await enroll('synthetic-b');
+    assert.equal((await post('/v1/disconnect',{},a.deviceToken)).status,200);
+    assert.equal((await post('/v1/poll',{},a.deviceToken)).status,401);
+    assert.equal((await post('/v1/poll',{},b.deviceToken)).status,200);
+    assert.deepEqual((await post('/v1/devices',{},adminToken)).body.devices.map(d=>d.id),[b.deviceId]);
+    assert.equal((await post('/v1/disconnect',{},adminToken)).status,401);
+  });
+});
+
+test('revoked and disconnected device records do not exhaust capacity',async()=>{
+  await fixture(async({post,enroll,adminToken})=>{
+    for(let i=0;i<35;i++){
+      const a=await enroll('synthetic-'+i);
+      const result=i%2===0
+        ? await post('/v1/disconnect',{},a.deviceToken)
+        : await post('/v1/revoke',{deviceId:a.deviceId},adminToken);
+      assert.equal(result.status,200);
+    }
+    assert.deepEqual((await post('/v1/devices',{},adminToken)).body.devices,[]);
+  });
+});
