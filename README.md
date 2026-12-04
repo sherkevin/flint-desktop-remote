@@ -36,7 +36,11 @@ In a second terminal on the gateway host, generate a single-use code:
 node src/cli.mjs enroll
 ```
 
-On the test device, choose an existing isolated, non-sensitive directory you own (create ./demo first for this example):
+Install the pinned upstream engine on the test device, then choose an existing isolated, non-sensitive directory you own (create ./demo first for this example):
+
+```bash
+npm install --no-save --package-lock=false --ignore-scripts @wonderwhy-er/desktop-commander@0.3.4
+```
 
 ```bash
 node src/cli.mjs connect --relay http://127.0.0.1:8787 --workspace ./demo

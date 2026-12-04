@@ -26,8 +26,5 @@
     "LICENSE",
     "README.zh-CN.md",
     "SECURITY.md"
-  ],
-  "optionalDependencies": {
-    "@wonderwhy-er/desktop-commander": "0.3.4"
-  }
+  ]
 }

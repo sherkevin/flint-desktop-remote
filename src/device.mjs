@@ -79,7 +79,7 @@ export async function connectInteractive(args=process.argv.slice(2)){
     const code=(await ui.question('Enter single-use enrollment code: ')).trim();
     ui.close();
     let entry=args.includes('--executor')?opt('--executor'):null;
-    if(!entry){try{entry=createRequire(import.meta.url).resolve('@wonderwhy-er/desktop-commander/dist/index.js');}catch{throw Error('Desktop Commander dependency is unavailable. Install with Node.js 22.12+ or specify a verified local entry with --executor.');}}
+    if(!entry){try{entry=createRequire(import.meta.url).resolve('@wonderwhy-er/desktop-commander/dist/index.js');}catch{throw Error('Desktop Commander dependency is unavailable. Install the pinned upstream package as described in the README (Node.js 22.12+) or specify a verified local entry with --executor.');}}
     let home=args.includes('--isolated-home')?opt('--isolated-home'):null;
     if(!home){const parent=process.env.FLINT_LOCAL_STATE || path.join(os.homedir(),'.flint-remote');await fs.mkdir(parent,{recursive:true,mode:0o700});temporaryHome=await fs.mkdtemp(path.join(parent,'session-'));home=temporaryHome;}
     executor=await createExecutor({workspace:opt('--workspace'),desktopCommanderPath:entry,isolatedHome:home});

@@ -16,6 +16,6 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci --ignore-scripts --omit=optional
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: node src/cli.mjs help

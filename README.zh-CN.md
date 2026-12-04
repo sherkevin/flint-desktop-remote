@@ -22,6 +22,12 @@ node src/cli.mjs gateway
 node src/cli.mjs enroll
 ```
 
+被控端先安装固定版本的上游工具（仅设备端需要）：
+
+```bash
+npm install --no-save --package-lock=false --ignore-scripts @wonderwhy-er/desktop-commander@0.3.4
+```
+
 选择已存在的、本人拥有的非敏感测试目录（例如 ./demo），启动设备端：
 
 ```bash
