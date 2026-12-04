@@ -30,7 +30,7 @@ Configuration is generated locally in your private user directory. No default or
 
 ### 2. Authorize a device
 
-In a second terminal on the gateway host, generate a single-use code:
+Open the local device dashboard at http://127.0.0.1:8787/ and authorize it using the admin token from your private configuration. The dashboard does not persist the token in browser storage. You can create a pairing code, refresh the device list and revoke a device. Alternatively, in a second terminal on the gateway host, generate a single-use code:
 
 ```bash
 node src/cli.mjs enroll

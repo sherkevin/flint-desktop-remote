@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flint Remote · Devices</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div class="mark">F</div><div><h1>Flint Remote</h1><p>Device management · Local preview</p></div><span class="pill">Read-only</span></header>
+    <section class="panel">
+      <h2>Gateway authorization</h2>
+      <p>Use the local admin token. This page never saves it in browser storage.</p>
+      <form id="auth"><label for="token">Admin token</label><div class="input-row"><input id="token" type="password" autocomplete="off" required><button type="submit">Connect</button></div></form>
+      <div id="status" role="status" aria-live="polite">Not connected.</div>
+      <button id="logout" class="secondary" hidden>Clear authorization</button>
+    </section>
+    <section class="panel" id="pair-panel" hidden>
+      <div class="section-top"><div><h2>Pair a device</h2><p>Codes expire in five minutes and can be used once.</p></div><button id="enroll">Create code</button></div>
+      <div id="code-box" hidden><label for="code">Enrollment code</label><output id="code"></output><p id="expiry"></p></div>
+      <p>Start the device client on a machine you are authorized to manage. Select a non-sensitive workspace and confirm the connection locally.</p>
+    </section>
+    <section class="panel" id="devices-panel" hidden>
+      <div class="section-top"><div><h2>Devices</h2><p id="count">0 enrolled</p></div><button id="refresh" class="secondary">Refresh</button></div>
+      <div id="devices" aria-live="polite"></div>
+    </section>
+    <footer>Local administration only. No remote shell. Never expose this preview to the public Internet.</footer>
+  </main>
+</body>
+</html>

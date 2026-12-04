@@ -67,7 +67,7 @@ session-bound and read-only. No remote shell or file-write interface.`);
   const c=await load();
   if(command==='gateway'){
     const server=createGateway({...c,audit:x=>console.log(JSON.stringify(x))});
-    server.listen(c.port,'127.0.0.1',()=>console.log('Flint Remote ready: http://127.0.0.1:'+c.port+'/mcp'));
+    server.listen(c.port,'127.0.0.1',()=>{console.log('Flint Remote dashboard: http://127.0.0.1:'+c.port+'/');console.log('MCP endpoint: http://127.0.0.1:'+c.port+'/mcp');});
     const close=()=>server.close();
     process.once('SIGINT',close);process.once('SIGTERM',close);
     return;

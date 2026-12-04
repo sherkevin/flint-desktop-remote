@@ -16,7 +16,7 @@ node src/cli.mjs init
 node src/cli.mjs gateway
 ```
 
-在另一个终端生成一次性配对码：
+网关启动后，可打开本地设备管理页 http://127.0.0.1:8787/，输入私有配置中的管理员令牌，生成配对码、刷新设备列表和撤销授权。网页不持久保存令牌。也可在另一个终端生成一次性配对码：
 
 ```bash
 node src/cli.mjs enroll

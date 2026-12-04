@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { readFileSync } from 'node:fs';
 import { randomBytes, createHash, timingSafeEqual, randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -9,6 +10,12 @@ const secret = () => randomBytes(32).toString('hex');
 const same = (a,b) => typeof a === 'string' && typeof b === 'string' && timingSafeEqual(digest(a),digest(b));
 const token = req => /^Bearer ([a-zA-Z0-9_-]{24,128})$/.exec(req.headers.authorization || '')?.[1];
 const send = (res,status,data) => { if (!res.headersSent) res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(data)); };
+const dashboardAssets = new Map([
+  ['/', ['text/html; charset=utf-8',readFileSync(new URL('./web/index.html',import.meta.url))]],
+  ['/assets/dashboard.css',['text/css; charset=utf-8',readFileSync(new URL('./web/dashboard.css',import.meta.url))]],
+  ['/assets/dashboard.js',['text/javascript; charset=utf-8',readFileSync(new URL('./web/dashboard.js',import.meta.url))]]
+]);
+const loopbackHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/i;
 const fail = (status,message) => Object.assign(new Error(message),{status});
 async function readBody(req){
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) throw fail(415,'JSON required');
@@ -69,7 +76,17 @@ export function createGateway({adminToken,controllerToken,timeoutMs=12000,audit=
   }
   const server=http.createServer(async(req,res)=>{
     try{
+      if(!loopbackHost.test(req.headers.host||''))throw fail(403,'loopback host required');
+      if(req.headers.origin && req.headers.origin!=='http://'+req.headers.host)throw fail(403,'origin not permitted');
       const pathname=new URL(req.url,'http://localhost').pathname;
+      if(req.method==='GET' && dashboardAssets.has(pathname)){
+        const [type,body]=dashboardAssets.get(pathname);
+        res.writeHead(200,{
+          'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff',
+          'referrer-policy':'no-referrer','x-frame-options':'DENY',
+          'content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }).end(body);return;
+      }
       if(pathname==='/health' && req.method==='GET')return send(res,200,{status:'ready',mode:'local-read-only-preview'});
       if(pathname==='/mcp'){
         if(!same(token(req),controllerToken))throw fail(401,'controller authorization required');

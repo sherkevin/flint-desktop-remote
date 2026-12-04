@@ -81,3 +81,24 @@ test('revoked and disconnected device records do not exhaust capacity',async()=>
     assert.deepEqual((await post('/v1/devices',{},adminToken)).body.devices,[]);
   });
 });
+
+test('dashboard serves static content without exposing credentials and refuses foreign origins',async()=>{
+  const adminToken=key(),controllerToken=key();
+  const server=createGateway({adminToken,controllerToken});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port;
+  try{
+    const response=await fetch(base+'/');
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    const html=await response.text();
+    assert.match(html,/Flint Remote/);
+    assert.ok(!html.includes(adminToken));
+    assert.ok(!html.includes(controllerToken));
+    assert.equal((await fetch(base+'/assets/dashboard.js')).status,200);
+    assert.equal((await fetch(base+'/assets/dashboard.css')).status,200);
+    assert.equal((await fetch(base+'/v1/devices',{method:'POST',headers:{origin:'https://foreign.example','content-type':'application/json',authorization:'Bearer '+adminToken},body:'{}'})).status,403);
+    assert.equal((await fetch(base+'/v1/devices',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,401);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+});

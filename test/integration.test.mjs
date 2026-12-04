@@ -64,7 +64,7 @@ test('authorized MCP roundtrip, one-time enrollment and revocation',async()=>{
   }finally{
     stop=true;if(loop)await loop;if(client)await client.close();if(executor)await executor.close();
     await new Promise(resolve=>server.close(resolve));
-    if(fixture)await fs.rm(fixture,{recursive:true,force:true});
+    if(fixture)await fs.rm(fixture,{recursive:true,force:true,maxRetries:8,retryDelay:250});
   }
 });
 

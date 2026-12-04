@@ -14,3 +14,9 @@ This is not a production safety audit. Cross-network deployment, production auth
 ## Device lifecycle follow-up
 
 Linux baseline and real-engine regression: 7/7 tests passed in each suite. Device disconnect invalidates its own authorization; disconnected or revoked records release capacity. The real-engine matrix workflow is separate from the synthetic CI workflow; a green synthetic workflow alone does not establish real-engine portability.
+
+## Browser management and Windows cleanup
+
+The local dashboard serves static, same-origin assets with a restrictive Content Security Policy. Device management requires a separate admin credential; foreign browser origins and missing authorization are rejected. The local suite passed 8/8 including dashboard HTTP boundary checks.
+
+The first real-engine matrix passed on Linux and macOS, but Windows returned EBUSY while removing a temporary upstream file. The cleanup now uses bounded filesystem retries for project-created temporary directories; a fresh matrix run is required to verify the fix. No test failure is suppressed.

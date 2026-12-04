@@ -105,7 +105,7 @@ export async function connectInteractive(args=process.argv.slice(2)){
   }finally{
     ui.close();
     if(deviceToken){try{await disconnect({relay,deviceToken});}catch(e){if(e.status!==401)console.error('Disconnect notification failed; ask the gateway owner to revoke this device.');}}
-    try{if(executor)await executor.close();}finally{if(temporaryHome)await fs.rm(temporaryHome,{recursive:true,force:true});}
+    try{if(executor)await executor.close();}finally{if(temporaryHome)await fs.rm(temporaryHome,{recursive:true,force:true,maxRetries:8,retryDelay:250});}
   }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)connectInteractive().catch(e=>{console.error(e.message);process.exitCode=1;});
