@@ -10,7 +10,8 @@ test('static product page references bundled assets and valid section anchors',a
     assert.ok((await readFile(new URL('../site/'+match[1],import.meta.url))).length>0);
   }
   assert.match(html,/本地只读预览/);
-  assert.match(html,/账号云后台仍待正式验收/);
+  assert.match(html,/releases\/download\/v0\.2\.0-preview\.1\/flint-remote-device-preview-0\.2\.0\.tgz/);
+  assert.match(html,/账号绑定的线上管理后台尚未交付/);
 });
 test('Tools index retains the existing remote assistance link',async()=>{
   const html=await readFile(new URL('../site/tools-index/index.html',import.meta.url),'utf8');
